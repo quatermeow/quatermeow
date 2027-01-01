@@ -66,16 +66,12 @@ THEMES = {
         "text": "#8b949e",
         "empty": "#161b22",
         "flash": "#fff0f2",
-        "core": "#fff0f2",
-        "edge": "#c27178",
         "levels": ["#161b22", "#522b31", "#85444c", "#b8606a", "#e6858f"],
     },
     "light": {
         "text": "#57606a",
         "empty": "#ebedf0",
         "flash": "#ffffff",
-        "core": "#fff5f6",
-        "edge": "#a84c55",
         "levels": ["#ebedf0", "#f0d3d6", "#e0a3aa", "#c27178", "#94444b"],
     },
 }
@@ -191,7 +187,7 @@ def rinPos(col, row, width):
     return rx, ry
 
 
-def blastSvg(cx, cy, lvl, bt, dur, gridW, gridH, theme):
+def blastSvg(cx, cy, lvl, bt, dur, theme):
     parts = []
     scx = cx + CELL / 2.0
     scy = cy + CELL / 2.0
@@ -206,30 +202,10 @@ def blastSvg(cx, cy, lvl, bt, dur, gridW, gridH, theme):
             f'<animateTransform attributeName="transform" type="translate" dur="{dur:.2f}s" repeatCount="indefinite" '
             f'keyTimes="0;{p0:.4f};{p1:.4f};1" values="0 0;0 0;{dx} {dy};0 0"/></rect>'
         )
-    if lvl >= 3:
-        b0 = max(0.0, bt / dur)
-        b1 = min(1.0, (bt + 0.10) / dur)
-        b2 = min(1.0, (bt + 0.42) / dur)
-        arm = 28 if lvl == 4 else 18
-        hx0 = max(0.0, scx - arm)
-        hw = min(float(gridW), scx + arm) - hx0
-        vy0 = max(float(GRID_Y), scy - arm)
-        vh = min(float(GRID_Y + gridH), scy + arm) - vy0
-        kt = f"0;{max(0.0, b0 - 0.001):.4f};{b1:.4f};{b2:.4f};1"
-        parts.append(
-            f'<rect x="{hx0:.1f}" y="{cy + 3:.1f}" width="{hw:.1f}" height="5" rx="2" fill="{theme["edge"]}" opacity="0">'
-            f'<animate attributeName="opacity" dur="{dur:.2f}s" repeatCount="indefinite" keyTimes="{kt}" values="0;0;0.92;0;0"/></rect>'
-            f'<rect x="{hx0 + 2:.1f}" y="{cy + 4.2:.1f}" width="{max(2.0, hw - 4):.1f}" height="2.6" rx="1" fill="{theme["core"]}" opacity="0">'
-            f'<animate attributeName="opacity" dur="{dur:.2f}s" repeatCount="indefinite" keyTimes="{kt}" values="0;0;1;0;0"/></rect>'
-            f'<rect x="{cx + 3:.1f}" y="{vy0:.1f}" width="5" height="{vh:.1f}" rx="2" fill="{theme["edge"]}" opacity="0">'
-            f'<animate attributeName="opacity" dur="{dur:.2f}s" repeatCount="indefinite" keyTimes="{kt}" values="0;0;0.92;0;0"/></rect>'
-            f'<rect x="{cx + 4.2:.1f}" y="{vy0 + 2:.1f}" width="2.6" height="{max(2.0, vh - 4):.1f}" rx="1" fill="{theme["core"]}" opacity="0">'
-            f'<animate attributeName="opacity" dur="{dur:.2f}s" repeatCount="indefinite" keyTimes="{kt}" values="0;0;1;0;0"/></rect>'
-        )
     return "".join(parts)
 
 
-def gridSvg(weeks, breaks, holdEnd, dur, gridW, gridH, theme):
+def gridSvg(weeks, breaks, holdEnd, dur, theme):
     empty, active, fx = [], [], []
     nWeeks = len(weeks)
     for wi, week in enumerate(weeks):
@@ -259,7 +235,7 @@ def gridSvg(weeks, breaks, holdEnd, dur, gridW, gridH, theme):
                     f'<animate attributeName="opacity" dur="{dur:.2f}s" repeatCount="indefinite" '
                     f'keyTimes="0;{kHit:.4f};{kFlash:.4f};{kGone:.4f};{kResp0:.4f};{kResp1:.4f};1" values="1;1;1;0;0;1;1"/></rect>'
                 )
-                fx.append(blastSvg(cx, cy, lvl, bt, dur, gridW, gridH, theme))
+                fx.append(blastSvg(cx, cy, lvl, bt, dur, theme))
     return "".join(empty), "".join(active), "".join(fx)
 
 
@@ -348,7 +324,7 @@ def buildSvg(cal, themeName):
     walkEnd = events[-1][1] if events else 1.0
     holdEnd = walkEnd + 1.0
     dur = holdEnd + 1.2
-    empty, activeSvg, fx = gridSvg(weeks, breaks, holdEnd, dur, gridW, gridH, theme)
+    empty, activeSvg, fx = gridSvg(weeks, breaks, holdEnd, dur, theme)
     pk, pv, fk, fv, ft, frameEvents = actorTracks(events, walkEnd, holdEnd, dur, gridW)
     layers = "".join(
         f'<use href="#rin-{nm.lower()}" opacity="0">'
